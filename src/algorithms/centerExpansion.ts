@@ -1,4 +1,4 @@
-import { CenterExpansionStep } from '../types';
+import { CenterExpansionDetailedState, CenterExpansionStep, StepOperation } from '../types';
 
 export class CenterExpansionExecutor {
   execute(input: string): CenterExpansionStep[] {
@@ -273,10 +273,43 @@ export class CenterExpansionExecutor {
         expandState = 'expanding';
     }
 
+    const operationByState: Record<CenterExpansionDetailedState, StepOperation> = {
+      init: 'init',
+      'select-center': 'read',
+      'init-pointers': 'init',
+      comparing: 'compare',
+      matched: 'match',
+      mismatched: 'compare',
+      'prepare-expand': 'read',
+      'move-pointers': 'move',
+      boundary: 'done',
+      'update-longest': 'update',
+      'center-complete': 'done',
+      complete: 'done',
+    };
+    const operation = operationByState[state]!;
+    const anchorByState: Record<CenterExpansionDetailedState, string> = {
+      init: 'init-result',
+      'select-center': 'loop-center',
+      'init-pointers': 'expand-odd',
+      comparing: 'while-cond2',
+      matched: 'while-cond2',
+      mismatched: 'while-cond2',
+      'prepare-expand': 'while-cond1',
+      'move-pointers': 'expand-left',
+      boundary: 'while-cond1',
+      'update-longest': 'update-start',
+      'center-complete': 'max-len',
+      complete: 'return',
+    };
+
     return {
       type: 'center-expansion',
       stepNumber: 0, // 稍后更新
       totalSteps: 0, // 稍后更新
+      operation,
+      narration: `${description}，因此${operation === 'compare' ? '只有两端字符相同才能继续扩展' : operation === 'move' ? '下一轮比较更外侧的字符' : operation === 'update' ? '保存更长的回文范围' : operation === 'done' ? '结束当前搜索阶段' : '确定本轮中心与指针状态'}。`,
+      anchorIds: [anchorByState[state]!],
       description,
       highlightedIndices: indices,
       currentLongestPalindrome: {

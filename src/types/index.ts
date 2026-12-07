@@ -1,10 +1,16 @@
 // 算法类型枚举
 export type AlgorithmType = 'dp' | 'center-expansion';
 
+// 单步可视化表达的语义动作
+export type StepOperation = 'init' | 'read' | 'compare' | 'move' | 'match' | 'update' | 'done';
+
 // 动画步骤基础接口
 export interface AnimationStep {
   stepNumber: number;
   totalSteps: number;
+  operation: StepOperation;
+  narration: string;
+  anchorIds: string[];
   description: string;
   highlightedIndices: number[];
   currentLongestPalindrome: {

@@ -30,23 +30,18 @@ export function useAnimationController() {
 
   const initialize = useCallback((input: string, algorithm: AlgorithmType) => {
     clearPlayInterval();
-    
-    const executor = algorithm === 'dp' 
-      ? new DPAlgorithmExecutor() 
-      : new CenterExpansionExecutor();
-    
+    const executor = algorithm === 'dp' ? new DPAlgorithmExecutor() : new CenterExpansionExecutor();
     const steps = executor.execute(input);
-
-    setState({
+    setState(prev => ({
       input,
       algorithm,
       steps,
       currentStepIndex: 0,
       isPlaying: false,
-      playbackSpeed: state.playbackSpeed,
+      playbackSpeed: prev.playbackSpeed,
       isComplete: false,
-    });
-  }, [clearPlayInterval, state.playbackSpeed]);
+    }));
+  }, [clearPlayInterval]);
 
   const play = useCallback(() => {
     setState(prev => ({ ...prev, isPlaying: true }));
@@ -131,7 +126,7 @@ export function useAnimationController() {
   // 初始化默认输入
   useEffect(() => {
     initialize('babad', 'center-expansion');
-  }, []);
+  }, [initialize]);
 
   return {
     state,

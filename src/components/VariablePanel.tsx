@@ -23,12 +23,12 @@ export function VariablePanel({ step, input }: VariablePanelProps) {
         
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
           <div style={{ background: '#e0e7ff', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
-            <div style={{ color: '#6366f1', fontSize: '10px' }}>起始 i</div>
+            <div style={{ color: '#31866b', fontSize: '10px' }}>起始 i</div>
             <div style={{ fontWeight: 'bold', fontSize: '16px' }}>{i}</div>
             <div style={{ color: '#6b7280', fontSize: '11px' }}>字符 "{input[i]}"</div>
           </div>
           <div style={{ background: '#e0e7ff', padding: '8px', borderRadius: '6px', textAlign: 'center' }}>
-            <div style={{ color: '#6366f1', fontSize: '10px' }}>结束 j</div>
+            <div style={{ color: '#31866b', fontSize: '10px' }}>结束 j</div>
             <div style={{ fontWeight: 'bold', fontSize: '16px' }}>{j}</div>
             <div style={{ color: '#6b7280', fontSize: '11px' }}>字符 "{input[j]}"</div>
           </div>

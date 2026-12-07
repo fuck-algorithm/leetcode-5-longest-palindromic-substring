@@ -42,7 +42,7 @@ export function ProgressIndicator({ step, input }: ProgressIndicatorProps) {
         {/* 进度条 */}
         <div style={{ background: '#e2e8f0', borderRadius: '4px', height: '6px', marginBottom: '10px' }}>
           <div style={{ 
-            background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)', 
+            background: 'linear-gradient(90deg, #31866b, #55a387)',
             borderRadius: '4px', 
             height: '100%', 
             width: `${progress}%`,

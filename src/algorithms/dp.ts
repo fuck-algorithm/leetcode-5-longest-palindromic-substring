@@ -1,4 +1,4 @@
-import { DPAnimationStep } from '../types';
+import { DPAnimationStep, StepOperation } from '../types';
 
 export class DPAlgorithmExecutor {
   execute(input: string): DPAnimationStep[] {
@@ -210,10 +210,32 @@ export class DPAlgorithmExecutor {
     highlightedIndices: number[],
     description: string
   ): DPAnimationStep {
+    const operation: StepOperation = row < 0 && col < 0
+      ? (description.startsWith('算法结束') ? 'done' : 'init')
+      : description.includes('发现更长回文')
+        ? 'update'
+        : description.includes('比较') || description.includes('首尾')
+          ? 'compare'
+          : description.includes('= true') || description.includes('= false') || description.includes('状态转移')
+            ? 'update'
+            : 'read';
+    const anchorIds = operation === 'done'
+      ? ['return']
+      : description.includes('发现更长回文')
+        ? ['update-start']
+        : description.includes('阶段') || description.includes('状态转移') || description.startsWith('算法开始')
+          ? ['init-dp']
+          : row === col
+            ? ['set-len1']
+            : (col - row + 1 >= 4 && input[row] === input[col] ? ['transfer'] : ['check-char-neq']);
+
     return {
       type: 'dp',
       stepNumber: 0, // 稍后更新
       totalSteps: 0, // 稍后更新
+      operation,
+      narration: `${description}，因此${operation === 'compare' ? '根据首尾字符决定是否继续' : operation === 'update' ? '更新当前状态以供后续判断' : operation === 'done' ? '返回最长回文子串' : '明确当前动态规划阶段'}。`,
+      anchorIds,
       description,
       highlightedIndices,
       currentLongestPalindrome: {

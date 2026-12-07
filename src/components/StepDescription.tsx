@@ -1,11 +1,28 @@
+import { StepOperation } from '../types';
+
 interface StepDescriptionProps {
-  description: string | null;
+  operation: StepOperation | null;
+  narration: string | null;
 }
 
-export function StepDescription({ description }: StepDescriptionProps) {
+const operationLabels: Record<StepOperation, string> = {
+  init: '初始化',
+  read: '读取',
+  compare: '比较',
+  move: '移动',
+  match: '匹配',
+  update: '更新',
+  done: '完成',
+};
+
+export function StepDescription({ operation, narration }: StepDescriptionProps) {
   return (
-    <div style={{ padding: '12px', background: '#f3f4f6', borderRadius: '8px', textAlign: 'center', minHeight: '48px' }}>
-      <span style={{ color: '#374151' }}>{description ?? '准备开始...'}</span>
-    </div>
+    <section className="step-description" aria-live="polite">
+      <div className="step-description-heading">
+        <strong>执行说明</strong>
+        {operation && <span className="operation-badge" data-operation={operation}>{operationLabels[operation]}</span>}
+      </div>
+      <p>{narration ?? '选择样例开始观察算法状态变化。'}</p>
+    </section>
   );
 }

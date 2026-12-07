@@ -1,4 +1,6 @@
 import { AlgorithmType, VisualizationStep, DPAnimationStep, CenterExpansionStep } from '../types';
+import { CodeLanguage, getCodeLines } from '../utils/codeLanguages';
+import { usePreferences } from '../hooks/usePreferences';
 
 interface DebugCodePanelProps {
   algorithm: AlgorithmType;
@@ -6,82 +8,11 @@ interface DebugCodePanelProps {
   input: string;
 }
 
-interface CodeLine {
-  text: string;
-  lineNum: number;
-  id: string;
-}
-
 interface VariableValue {
   name: string;
   value: string;
   type: 'number' | 'string' | 'boolean' | 'array';
 }
-
-// 动态规划 Java 代码
-const dpCode: CodeLine[] = [
-  { text: 'public String longestPalindrome(String s) {', lineNum: 1, id: 'func-start' },
-  { text: '    int n = s.length();', lineNum: 2, id: 'init-n' },
-  { text: '    if (n < 2) return s;', lineNum: 3, id: 'edge-case' },
-  { text: '    boolean[][] dp = new boolean[n][n];', lineNum: 4, id: 'init-dp' },
-  { text: '    int maxStart = 0, maxLen = 1;', lineNum: 5, id: 'init-result' },
-  { text: '', lineNum: 6, id: 'blank1' },
-  { text: '    // 所有长度为1的子串都是回文', lineNum: 7, id: 'comment-len1' },
-  { text: '    for (int i = 0; i < n; i++) {', lineNum: 8, id: 'loop-len1' },
-  { text: '        dp[i][i] = true;', lineNum: 9, id: 'set-len1' },
-  { text: '    }', lineNum: 10, id: 'loop-len1-end' },
-  { text: '', lineNum: 11, id: 'blank2' },
-  { text: '    // 递推：从长度2开始', lineNum: 12, id: 'comment-len2' },
-  { text: '    for (int L = 2; L <= n; L++) {', lineNum: 13, id: 'loop-len' },
-  { text: '        for (int i = 0; i < n - L + 1; i++) {', lineNum: 14, id: 'loop-i' },
-  { text: '            int j = i + L - 1;', lineNum: 15, id: 'calc-j' },
-  { text: '            if (s.charAt(i) != s.charAt(j)) {', lineNum: 16, id: 'check-char-neq' },
-  { text: '                dp[i][j] = false;', lineNum: 17, id: 'set-false' },
-  { text: '            } else {', lineNum: 18, id: 'else' },
-  { text: '                if (L <= 3) {', lineNum: 19, id: 'check-short' },
-  { text: '                    dp[i][j] = true;', lineNum: 20, id: 'set-short-true' },
-  { text: '                } else {', lineNum: 21, id: 'else-long' },
-  { text: '                    dp[i][j] = dp[i + 1][j - 1];', lineNum: 22, id: 'transfer' },
-  { text: '                }', lineNum: 23, id: 'endif-short' },
-  { text: '            }', lineNum: 24, id: 'endif-char' },
-  { text: '            if (dp[i][j] && L > maxLen) {', lineNum: 25, id: 'check-update' },
-  { text: '                maxLen = L;', lineNum: 26, id: 'update-len' },
-  { text: '                maxStart = i;', lineNum: 27, id: 'update-start' },
-  { text: '            }', lineNum: 28, id: 'endif-update' },
-  { text: '        }', lineNum: 29, id: 'end-loop-i' },
-  { text: '    }', lineNum: 30, id: 'end-loop-len' },
-  { text: '    return s.substring(maxStart, maxStart + maxLen);', lineNum: 31, id: 'return' },
-  { text: '}', lineNum: 32, id: 'func-end' },
-];
-
-// 中心扩散 Java 代码
-const centerCode: CodeLine[] = [
-  { text: 'public String longestPalindrome(String s) {', lineNum: 1, id: 'func-start' },
-  { text: '    if (s == null || s.length() < 1) return "";', lineNum: 2, id: 'edge-case' },
-  { text: '    int start = 0, end = 0;', lineNum: 3, id: 'init-result' },
-  { text: '', lineNum: 4, id: 'blank1' },
-  { text: '    for (int i = 0; i < s.length(); i++) {', lineNum: 5, id: 'loop-center' },
-  { text: '        int len1 = expand(s, i, i);     // 奇数', lineNum: 6, id: 'expand-odd' },
-  { text: '        int len2 = expand(s, i, i + 1); // 偶数', lineNum: 7, id: 'expand-even' },
-  { text: '        int len = Math.max(len1, len2);', lineNum: 8, id: 'max-len' },
-  { text: '        if (len > end - start) {', lineNum: 9, id: 'check-update' },
-  { text: '            start = i - (len - 1) / 2;', lineNum: 10, id: 'update-start' },
-  { text: '            end = i + len / 2;', lineNum: 11, id: 'update-end' },
-  { text: '        }', lineNum: 12, id: 'endif-update' },
-  { text: '    }', lineNum: 13, id: 'end-loop-center' },
-  { text: '    return s.substring(start, end + 1);', lineNum: 14, id: 'return' },
-  { text: '}', lineNum: 15, id: 'func-end' },
-  { text: '', lineNum: 16, id: 'blank2' },
-  { text: 'int expand(String s, int left, int right) {', lineNum: 17, id: 'expand-func' },
-  { text: '    while (left >= 0 && right < s.length()', lineNum: 18, id: 'while-cond1' },
-  { text: '            && s.charAt(left) == s.charAt(right)) {', lineNum: 19, id: 'while-cond2' },
-  { text: '        left--;', lineNum: 20, id: 'expand-left' },
-  { text: '        right++;', lineNum: 21, id: 'expand-right' },
-  { text: '    }', lineNum: 22, id: 'end-while' },
-  { text: '    return right - left - 1;', lineNum: 23, id: 'return-len' },
-  { text: '}', lineNum: 24, id: 'expand-func-end' },
-];
-
 
 // 获取 DP 算法当前高亮行和变量值
 function getDPDebugInfo(step: DPAnimationStep, input: string): { 
@@ -282,16 +213,29 @@ function InlineVariables({ variables }: { variables: VariableValue[] }) {
 }
 
 export function DebugCodePanel({ algorithm, step, input }: DebugCodePanelProps) {
-  const code = algorithm === 'dp' ? dpCode : centerCode;
+  const { preferences, setLanguage } = usePreferences();
+  const language = preferences.language;
+  const code = getCodeLines(algorithm, language);
+  const canonicalCode = getCodeLines(algorithm, 'Java');
   const title = algorithm === 'dp' ? '动态规划' : '中心扩散';
-  const { highlightLine, secondaryLines, variables } = getDebugInfo(step, input);
+  const debugInfo = getDebugInfo(step, input);
+  const primaryId = step?.anchorIds[0] ?? canonicalCode[debugInfo.highlightLine - 1]?.id;
+  const secondaryIds = debugInfo.secondaryLines.map(line => canonicalCode[line - 1]?.id).filter((id): id is string => Boolean(id));
+  const variablesById = new Map(Array.from(debugInfo.variables.entries()).map(([line, values]) => [canonicalCode[line - 1]?.id, values]));
 
   return (
     <div className="debug-code-panel">
       <div className="debug-header">
         <div className="debug-title">
           <span className="debug-icon">☕</span>
-          <span>{title} - Java</span>
+          <span>{title} - {language}</span>
+          <div className="language-tabs" role="group" aria-label="代码语言">
+            {(['Java', 'Python', 'Go', 'JavaScript'] as CodeLanguage[]).map(option => (
+              <button key={option} type="button" className={language === option ? 'language-tab active' : 'language-tab'} onClick={() => {
+                setLanguage(option);
+              }}>{option}</button>
+            ))}
+          </div>
         </div>
         {step && (
           <div className="debug-status">
@@ -303,9 +247,9 @@ export function DebugCodePanel({ algorithm, step, input }: DebugCodePanelProps) 
       
       <div className="debug-code-container">
         {code.map((line) => {
-          const isPrimary = line.lineNum === highlightLine;
-          const isSecondary = secondaryLines.includes(line.lineNum);
-          const lineVars = variables.get(line.lineNum) || [];
+          const isPrimary = line.id === primaryId;
+          const isSecondary = secondaryIds.includes(line.id);
+          const lineVars = variablesById.get(line.id) || [];
           const isComment = line.text.trim().startsWith('//');
           
           let lineClass = 'code-row';
@@ -337,7 +281,7 @@ export function DebugCodePanel({ algorithm, step, input }: DebugCodePanelProps) 
         <div className="debug-watch-panel">
           <div className="watch-title">监视</div>
           <div className="watch-list">
-            {Array.from(variables.entries()).flatMap(([, vars]) => 
+            {Array.from(debugInfo.variables.entries()).flatMap(([, vars]) =>
               vars.map((v, idx) => (
                 <div key={`${v.name}-${idx}`} className="watch-item">
                   <span className="watch-name">{v.name}</span>
