@@ -2,7 +2,7 @@
 
 - 日期：2026-12-07
 - 分支：`feat/visualization-acceptance`
-- 结果：**功能门禁 PASS；完整技能 B1-B7 暂为 FAIL（缺 1x/3x 录屏、缺陷审计/Rubric 独立复核）**
+- 结果：**已部署到 GitHub Pages；功能门禁 PASS；完整技能 B1-B7 仍为 FAIL（Rubric 自评 78，缺 1x/3x 录屏和独立缺陷审计）**
 
 ## 本轮实现
 
@@ -19,7 +19,9 @@
 | `npm run test:e2e` | PASS | Chromium 15/15；E2E-001 实测 1366×768 与 1920×1080；E2E-015 检查外链、Star 数字及二维码比例 |
 | `git diff --check` | PASS | 无空白错误 |
 | 浏览器截图 | PASS | `docs/evidence/center-expansion-1366x768.png`、`docs/evidence/dp-1366x768.png` |
-| Pages workflow | PENDING | 推送后等待 Actions 成功并进行线上 HTTP/资源验证 |
+| GitHub Pages workflow | PASS | Actions run `47806372095` (`fa5ec5a`)，quality 与 deploy jobs 均成功 |
+| 线上首页 | PASS | `https://fuck-algorithm.github.io/leetcode-5-longest-palindromic-substring/` 返回 HTTP 200 |
+| 线上二维码资源 | PASS | `/assets/qrcode-community.png` 返回 HTTP 200，PNG 类型，113401 bytes |
 | 1x/3x 录屏及相邻帧叠加图 | NOT RUN | 仍缺技能要求的手工动效证据 |
 
 ## Rubric 自评（0–5，按权重折算）
