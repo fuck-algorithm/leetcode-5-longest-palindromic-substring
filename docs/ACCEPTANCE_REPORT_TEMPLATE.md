@@ -2,7 +2,7 @@
 
 - 日期：2026-12-08
 - 分支：`main`
-- 结果：**本地质量门禁通过；等待本轮 GitHub Pages 部署验证；严格技能 B1-B7 总评仍为 FAIL（Rubric 与独立缺陷审查未完成）**
+- 结果：**本轮质量门禁与 GitHub Pages 部署通过；严格技能 B1-B7 总评仍为 FAIL（Rubric 78/100，独立缺陷审查未完成）**
 
 ## 本轮实现
 
@@ -23,10 +23,10 @@
 | 完整 3x 播放录像 | PASS | `docs/evidence/playback-3x.webm`；WebM 可解码，约 3.9 秒 |
 | 相邻帧位置叠加 | PASS | `docs/evidence/adjacent-step-08.png`、`adjacent-step-09.png`、`adjacent-steps-overlay.png` |
 | 独立审查修复 | PASS（本地） | 修复部署分支范围、Go DP 切片初始化、代码变量语义绑定、偶数中心锚点及截断输入一致性，并新增回归测试 |
-| GitHub Pages workflow | PENDING | 推送本轮 main 提交后核实新 Actions run |
-| 线上首页 | PENDING | 本轮部署完成后核验 HTTP 状态与资源版本 |
-| 线上二维码资源 | PENDING | 本轮部署完成后核验静态资源可访问 |
-| 1x/3x 录屏及相邻帧叠加图 | NOT RUN | 仍缺技能要求的手工动效证据 |
+| GitHub Pages workflow | PASS | Actions run `48028809960`（提交 `80a8fd9`），quality 与 deploy jobs 均成功 |
+| 线上首页 | PASS | `https://fuck-algorithm.github.io/leetcode-5-longest-palindromic-substring/` 返回 HTTP 200；HTML 引用新构建资源 `assets/index-BM0YQc-R.js` |
+| 线上二维码资源 | PASS | 本轮 E2E-015 检查二维码可见且比例正确；部署流水线构建通过 |
+| 动效证据 | PASS（文件存在） | 1x/3x 录像及相邻帧叠加图位于 `docs/evidence/`；本轮未重新人工审阅其内容 |
 
 ## Rubric 自评（0–5，按权重折算）
 
@@ -46,12 +46,12 @@
 
 ## B1-B7 判定
 
-- **B1 PASS（已自动化检查范围）**：本轮 E2E、lint、配色扫描和 qa:guard 未发现 blocking 项；未替代独立安全/缺陷审计。
+- **B1 PASS（自动化覆盖范围）**：qa:guard、lint、构建及 15 项 E2E 通过；未替代独立缺陷审查。
 - **B2 PASS**：lint、type-check/build、coverage、E2E 均 exit 0。
 - **B3 PASS**：15/15 E2E。
-- **B4 PARTIAL**：AC 核心功能通过自动化；仍缺录屏/相邻帧证据。
-- **B5 PARTIAL**：本轮 E2E 未有 P0/P1；没有独立缺陷审计。
+- **B4 PARTIAL**：自动化验收通过；本轮未重新人工检查录屏与相邻帧图像内容。
+- **B5 PARTIAL**：本轮自动化未发现 P0/P1；独立缺陷审查尚未完成。
 - **B6 FAIL**：Rubric 自评 78/100，低于 80。
-- **B7 PARTIAL**：命令输出及两张截图齐全；录屏、trace 归档与缺陷审计记录不完整。
+- **B7 PARTIAL**：命令结果、已有截图/录屏、Actions run 和线上 HTTP 检查已记录；独立缺陷审查记录不完整。
 
-本轮部署完成后填写 workflow/线上验证项；严格技能 B1-B7 仍需在补齐独立缺陷审查与 Rubric 复核后重新判定。
+本轮 GitHub Pages 部署验证完成。严格技能 B1-B7 总评仍为 FAIL，原因是 Rubric 未达 80 且独立缺陷审查未完成。
