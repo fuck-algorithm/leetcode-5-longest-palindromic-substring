@@ -1,6 +1,7 @@
 import { AlgorithmType, VisualizationStep, DPAnimationStep, CenterExpansionStep } from '../types';
 import { CodeLanguage, getCodeLines } from '../utils/codeLanguages';
 import { usePreferences } from '../hooks/usePreferences';
+import { bindDebugValues } from '../utils/codeBinding';
 
 interface DebugCodePanelProps {
   algorithm: AlgorithmType;
@@ -219,9 +220,17 @@ export function DebugCodePanel({ algorithm, step, input }: DebugCodePanelProps) 
   const canonicalCode = getCodeLines(algorithm, 'Java');
   const title = algorithm === 'dp' ? '动态规划' : '中心扩散';
   const debugInfo = getDebugInfo(step, input);
-  const primaryId = step?.anchorIds[0] ?? canonicalCode[debugInfo.highlightLine - 1]?.id;
-  const secondaryIds = debugInfo.secondaryLines.map(line => canonicalCode[line - 1]?.id).filter((id): id is string => Boolean(id));
-  const variablesById = new Map(Array.from(debugInfo.variables.entries()).map(([line, values]) => [canonicalCode[line - 1]?.id, values]));
+  const binding = bindDebugValues(
+    code,
+    algorithm,
+    step?.anchorIds.length ? canonicalCode.findIndex(line => line.id === step.anchorIds[0]) + 1 : debugInfo.highlightLine,
+    debugInfo.secondaryLines,
+    debugInfo.variables,
+    step?.anchorIds[0],
+  );
+  const primaryId = binding.primaryId;
+  const secondaryIds = binding.secondaryIds;
+  const variablesById = binding.valuesById;
 
   return (
     <div className="debug-code-panel">

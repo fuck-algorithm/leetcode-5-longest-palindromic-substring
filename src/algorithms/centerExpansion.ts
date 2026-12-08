@@ -308,8 +308,8 @@ export class CenterExpansionExecutor {
       stepNumber: 0, // 稍后更新
       totalSteps: 0, // 稍后更新
       operation,
-      narration: `${description}，因此${operation === 'compare' ? '只有两端字符相同才能继续扩展' : operation === 'move' ? '下一轮比较更外侧的字符' : operation === 'update' ? '保存更长的回文范围' : operation === 'done' ? '结束当前搜索阶段' : '确定本轮中心与指针状态'}。`,
-      anchorIds: [anchorByState[state]!],
+      narration: this.createNarration(input, centerIndex, centerType, left, right, state, longestStart, longestEnd, description),
+      anchorIds: [state === 'init-pointers' && centerType === 'double' ? 'expand-even' : anchorByState[state]!],
       description,
       highlightedIndices: indices,
       currentLongestPalindrome: {
@@ -324,6 +324,55 @@ export class CenterExpansionExecutor {
       expandState,
       detailedState: state, // 保存详细状态用于UI展示
     };
+  }
+
+  private createNarration(
+    input: string,
+    centerIndex: number,
+    centerType: 'single' | 'double',
+    left: number,
+    right: number,
+    state: CenterExpansionDetailedState,
+    longestStart: number,
+    longestEnd: number,
+    description: string,
+  ): string {
+    const center = centerType === 'single'
+      ? `字符 ${centerIndex}「${input[centerIndex]}」`
+      : `字符 ${centerIndex} 和 ${centerIndex + 1} 之间`;
+    const candidate = input.slice(left, right + 1);
+    const answer = input.slice(longestStart, longestEnd + 1);
+
+    switch (state) {
+      case 'init':
+        return `先把每个字符及相邻字符之间都当作候选中心；回文一定会围绕其中一个中心对称，因此逐个检查就不会漏掉答案。`;
+      case 'select-center':
+        return `现在检查${center}；奇数长度回文围绕一个字符，偶数长度回文则围绕两个字符之间。`;
+      case 'init-pointers':
+        return `左右指针从${centerType === 'single' ? '同一个中心字符' : '中心两侧的相邻字符'}出发，接下来比较这段范围的两端。`;
+      case 'comparing':
+        return `比较位置 ${left} 的「${input[left]}」和位置 ${right} 的「${input[right]}」；只有两端相同，这段子串才可能是回文。`;
+      case 'matched':
+        return centerType === 'single' && left === right
+          ? `「${input[left]}」只有一个字符，天然是回文；从它向外比较，才能找到更长的对称子串。`
+          : `两端都是「${input[left]}」，所以「${candidate}」保持对称；可以继续检查更外侧的一对字符。`;
+      case 'mismatched':
+        return `位置 ${left} 的「${input[left]}」与位置 ${right} 的「${input[right]}」不相同；对称性已被破坏，这个中心不能再向外扩展。`;
+      case 'prepare-expand':
+        return `当前候选范围是「${candidate}」；下一步向左、向右各看一个字符，确认回文是否还能变长。`;
+      case 'move-pointers':
+        return `左右指针各向外移动一格，准备检查位置 ${left} 和 ${right}；这样每次只验证紧邻候选范围的新字符。`;
+      case 'boundary':
+        return `再向外会越过字符串边界，已经没有成对字符可比较；因此以${center}为中心的搜索到此结束。`;
+      case 'update-longest':
+        return `「${candidate}」长度为 ${candidate.length}，比之前保存的结果更长；把它记为当前最长答案「${candidate}」。`;
+      case 'center-complete':
+        return `以${center}为中心的扩展已经停止；当前全局最长回文仍是「${answer}」，接下来换下一个中心继续寻找更长答案。`;
+      case 'complete':
+        return `所有奇数和偶数中心都检查完了；最长回文子串是「${answer}」，长度为 ${answer.length}。`;
+      default:
+        return description;
+    }
   }
 
   getAlgorithmName(): string {

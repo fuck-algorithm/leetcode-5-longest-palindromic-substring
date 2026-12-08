@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { getCodeLines, CodeLanguage } from '../utils/codeLanguages';
-
-const languages: CodeLanguage[] = ['Java', 'Python', 'Go', 'JavaScript'];
+import { CenterExpansionExecutor } from '../algorithms/centerExpansion';
 
 describe('code language mappings', () => {
   it('provides non-empty snippets with shared semantic anchors', () => {
+    const languages: CodeLanguage[] = ['Java', 'Python', 'Go', 'JavaScript'];
     for (const language of languages) {
       const lines = getCodeLines('center-expansion', language);
       expect(lines.length).toBeGreaterThan(5);
@@ -18,5 +18,15 @@ describe('code language mappings', () => {
     expect(getCodeLines('dp', 'Python').some(line => line.text.includes('def longestPalindrome'))).toBe(true);
     expect(getCodeLines('dp', 'Go').some(line => line.text.includes('func longestPalindrome'))).toBe(true);
     expect(getCodeLines('dp', 'JavaScript').some(line => line.text.includes('function longestPalindrome'))).toBe(true);
+  });
+
+  it('allocates each row of the Go DP table before writing cells', () => {
+    const lines = getCodeLines('dp', 'Go');
+    expect(lines.some(line => line.text.includes('dp[i] = make([]bool, n)'))).toBe(true);
+  });
+
+  it('maps a double-character center to the even expansion anchor', () => {
+    const step = new CenterExpansionExecutor().execute('cbbd').find(item => item.centerType === 'double' && item.detailedState === 'init-pointers');
+    expect(step?.anchorIds).toContain('expand-even');
   });
 });

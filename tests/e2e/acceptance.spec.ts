@@ -30,7 +30,7 @@ test('E2E-003 DP view renders table nodes and dependency annotation', async ({ p
   await expect(page.locator('[data-node-id="cell-0-0"]')).toBeAttached();
   await expect(page.locator('.canvas-legend, .layer-legend')).toBeAttached();
   await page.getByRole('button', { name: '下一步' }).click();
-  await expect(page.locator('.step-description')).toContainText('dp');
+  await expect(page.locator('.step-description')).toContainText('空串或单字符');
 });
 
 test('E2E-004 samples update the algorithm and reset playback', async ({ page }) => {
